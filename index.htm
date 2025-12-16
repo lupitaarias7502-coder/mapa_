@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es"> 
+<head>
+    <meta charset="utf-8" />
+    <title>pagina hola mapa</title>
+    <meta name="viewport" content="width=device-width, initial-scale">
+    <!-- incluye la hoja de estilos de leaflet -->
+    <link rel="stylesheet" href= "https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        /*define el tamaño  del contenedor del mapa */
+        #map {
+            width: 800px;
+            height: 500px;
+        }
+    </style>
+</head>
+<body>
+
+    <!--titulo principal-->
+    <h1>hola mapa </h1>
+
+    <!-- contenedor donde se realiza el mapa  -->
+    <div id="map"></div>
+
+    <!-- Incluye la libreria de leflet -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        // Inicializa el mapa en el div 'map' con centro en las codenadas de la CDMX y zoom de 13
+        var map = L.map('map').setView ([19.4326, -99-1332], 13);
+
+        // Agregar la capa del mapa base  de openstreerMap
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution:'© OpenStreetMap contributors' // muestra el credito obligatorio
+        }). addTo(map);
+
+        // Agregar un marcador en el centro de la CDMX con un popup abierto por defecto
+        L.marker([19,4326, -99.1332]).addTo(map)
+            .bindpopup('Centro de la CDMX' )
+            .openpopup();
+        
+        // segundo marcador : coyoacan
+        L. marker([19.3467, -99.1617]).addTo(map)
+            .bindpopup('coyoacan');
+        
+        // primer marcador:Palacio de Bellas Artes
+        L.marker([19.4353, -99.1414]).addTo(map)
+            .bindpopup('palacio de bellas artes');
+        
+        //segundo marcador: zocalo de la cdmx
+        L.marker([19.4326, -99.1333]).addTo(map)
+            .bindpopup('zocalo de la CDMX');
+        
+        //tercer marcador: monumento  a la revolucion
+        L.marker([19.4453, -99.1553]).addTo(map)
+            .bindpopup('monumento a la revolucion');
+
+        //cuarto marcador: chapultepec
+        L.marker([19.4203, -99.1833]).addTo(map)
+            .bindpopup('chapultepec');
+
+        //quinto marcador:plaza garibaldi
+        L.marker([19.4373, -99.1403]).addTo(map)
+            .bindpopup( 'plaza garibaldi');
+        
+        //Define la capa vacia para las alcaldias
+        var alcaldiasLayer = L. geoJSON(null, {
+          style: {
+            color: 'blue',
+            weight: 2,
+            fillOpacity: 0.1
+          },
+          onEachFeature: function (feaature,layer) {
+            if (feaature.properties && feaature.properties. NOMGEO) {
+              layer.bindpopup('Alcaldia' + feaature.properties. NOMGEO);
+            }
+        }
+      });
+
+        // cargar el archivo geoJSON (debe de estar en la misma carpeta o cambiar la ruta)
+        fetch('alcaldias.geoJSON')
+            .then(response => response.json())
+            .then(data => {
+                alcaldiasLayer.addData(data);
+        });
+
+        //agregar control de capas para encende/apagar
+        var overlayMaps = {
+           "Alcaldias CDMX":alcaldiasLayer
+        };
+        L.contro.layers(null, overlayMaps).addTo(map);
+        
+        
+    </script>
+
+</body>
+</html>
+
+    
